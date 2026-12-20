@@ -8,5 +8,12 @@ wheels/
 
 # Virtual environments
 .venv
+
+.env
+.DS_Store
+data/atlas.db
+mlflow.db
+mlruns/
 CLAUDE.md
 TASKS.md
+.claude/
