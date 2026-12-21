@@ -1,6 +1,8 @@
 import functools
 
 import faiss
+import mlflow
+from mlflow.entities import SpanType
 from sentence_transformers import SentenceTransformer
 
 from atlas import config
@@ -31,6 +33,7 @@ def load_index():
 
 
 # k=config.TOP_K as a default would be copied once, when Python reads the function.
+@mlflow.trace(span_type=SpanType.RETRIEVER)
 def search(query, k=None):
     model, chunks, index = load_index()
     vector = model.encode([f"query: {query}"], normalize_embeddings=True)

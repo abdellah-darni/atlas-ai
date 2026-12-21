@@ -1,5 +1,6 @@
 from dataclasses import replace
 
+import mlflow
 import streamlit as st
 
 from atlas import config, db, security
@@ -15,6 +16,13 @@ STATUS_LABELS = {
     "invalid": "arguments invalides",
     "to_confirm": "à confirmer",
 }
+
+
+# Streamlit runs the page again at each click. The cache makes this run only once.
+@st.cache_resource
+def start_tracing():
+    mlflow.set_experiment("atlas-ai")
+    mlflow.openai.autolog()
 
 
 def show_login():
@@ -76,6 +84,7 @@ def show_confirmation(conversation):
 
 
 st.title("Atlas AI")
+start_tracing()
 if not config.DB_PATH.exists():
     db.reset()
 

@@ -1,5 +1,8 @@
 import json
 
+import mlflow
+from mlflow.entities import SpanType
+
 from atlas import config, llm, tools
 
 APOLOGY = "Désolé, je n'ai pas réussi à répondre. Pouvez-vous reformuler votre question ?"
@@ -15,6 +18,8 @@ class Conversation:
         # The (tool, arguments) of an irreversible action that waits for the user, or None.
         self.pending = None
 
+    # The trace records the question as it is received, so the page must mask it first.
+    @mlflow.trace(span_type=SpanType.AGENT)
     def ask(self, question):
         """Yield the answer as it arrives. The LLM chooses the tools, tools.run() runs them."""
         self.steps = []

@@ -1,6 +1,8 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 
+import mlflow
+from mlflow.entities import SpanType
 from pydantic import BaseModel, Field, ValidationError
 
 from atlas import config, db, rag, security
@@ -158,6 +160,7 @@ SCHEMAS = [
 ]
 
 
+@mlflow.trace(span_type=SpanType.TOOL)
 def run(user, name, raw_args, confirmed=False):
     """The only way to use a tool. raw_args is the JSON text written by the LLM."""
     status, content = check_and_run(user, name, raw_args, confirmed)

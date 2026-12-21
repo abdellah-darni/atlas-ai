@@ -1,6 +1,10 @@
+import mlflow
 import pytest
 
 from atlas import config, db
+
+# The tests leave no traces in mlflow.db.
+mlflow.tracing.disable()
 
 
 @pytest.fixture(autouse=True)
