@@ -64,6 +64,11 @@ class Conversation:
         self.save(f"Je confirme avec les 4 derniers chiffres : {last4}.", content)
         return True
 
+    def cancel(self):
+        """Drop the pending action. Only the page calls this."""
+        self.pending = None
+        self.save("Je n'ai pas confirmé.", "D'accord, la carte n'est pas bloquée.")
+
     def save(self, question, answer):
         # Saved together: if the LLM fails, no question stays in the history without its answer.
         self.history.append({"role": "user", "content": question})

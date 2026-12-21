@@ -80,19 +80,28 @@ def show_steps(steps):
 
 
 def show_confirmation(conversation):
-    st.warning(
-        "Le blocage d'une carte est définitif. "
-        "Pour confirmer, retapez les 4 derniers chiffres de la carte."
-    )
-    with st.form("confirmation", clear_on_submit=True):
-        last4 = st.text_input("4 derniers chiffres de la carte", max_chars=4)
-        submitted = st.form_submit_button("Bloquer la carte")
-    if not submitted:
-        return
-    if conversation.confirm(last4):
-        # Run the page again, to show the result in the chat instead of this form.
-        st.rerun()
-    st.error("Ces chiffres ne sont pas ceux de la carte à bloquer. Rien n'a été bloqué.")
+    with st.container(border=True):
+        st.warning(
+            "Le blocage d'une carte est définitif. "
+            "Pour confirmer, retapez les 4 derniers chiffres de la carte."
+        )
+        with st.form("confirmation", clear_on_submit=True, border=False):
+            last4 = st.text_input("4 derniers chiffres de la carte", max_chars=4)
+            with st.container(horizontal=True):
+                submitted = st.form_submit_button("Bloquer la carte")
+                cancelled = st.form_submit_button("Annuler")
+        if cancelled:
+            conversation.cancel()
+            st.rerun()
+        if not submitted:
+            return
+        if conversation.confirm(last4):
+            # confirm() also returns True when the client has no card with these digits.
+            if "est bloquée" in conversation.history[-1]["content"]:
+                st.session_state.success = "Carte bloquée."
+            # Run the page again, to show the result in the chat instead of this form.
+            st.rerun()
+        st.error("Ces chiffres ne sont pas ceux de la carte à bloquer. Rien n'a été bloqué.")
 
 
 st.title("Atlas AI")
@@ -109,8 +118,10 @@ if "conversation" in st.session_state:
         if chosen != user:
             st.session_state.conversation = Conversation(chosen)
     show_chat(st.session_state.conversation)
-    show_steps(st.session_state.conversation.steps)
     if st.session_state.conversation.pending:
         show_confirmation(st.session_state.conversation)
+    if "success" in st.session_state:
+        st.success(st.session_state.pop("success"))
+    show_steps(st.session_state.conversation.steps)
 else:
     show_login()

@@ -140,3 +140,17 @@ def test_a_new_question_clears_the_pending_action(play):
     list(conversation.ask("Finalement, non"))
     assert conversation.pending is None
     assert salma_card_status() == "active"
+
+
+def test_cancel_leaves_the_card_active_and_says_so_in_the_chat(play):
+    play([BLOCK_CALL, text_reply("Confirmez.")])
+    conversation = agent.Conversation(SALMA)
+    list(conversation.ask("Bloque ma carte 4412"))
+    conversation.cancel()
+
+    assert conversation.pending is None
+    assert salma_card_status() == "active"
+    assert conversation.history[-2:] == [
+        {"role": "user", "content": "Je n'ai pas confirmé."},
+        text_reply("D'accord, la carte n'est pas bloquée."),
+    ]
