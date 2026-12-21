@@ -32,6 +32,7 @@ CREATE TABLE audit_log (
     at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     username TEXT NOT NULL,
     role TEXT NOT NULL,
+    client_id INTEGER,
     tool TEXT NOT NULL,
     args TEXT NOT NULL,
     status TEXT NOT NULL

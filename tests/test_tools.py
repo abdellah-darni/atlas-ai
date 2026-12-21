@@ -16,10 +16,11 @@ def test_a_forbidden_call_is_refused_and_logged():
     assert status == "refused"
     assert "1265.30" not in content
 
-    [row] = db.execute("SELECT username, role, tool, args, status FROM audit_log")
+    [row] = db.execute("SELECT username, role, client_id, tool, args, status FROM audit_log")
     assert row == {
         "username": "youssef",
         "role": "conformite",
+        "client_id": None,
         "tool": "simulate_credit",
         "args": LOAN,
         "status": "refused",
@@ -119,8 +120,17 @@ def test_compliance_reads_the_latest_lines_of_the_audit_log():
 
     status, content = tools.run(YOUSSEF, "read_audit_log", '{"limit": 1}')
     assert status == "ok"
-    assert "salma (client) | simulate_credit" in content
+    assert "salma (client) pour Salma Idrissi | simulate_credit" in content
     assert "get_balance" not in content
+
+
+def test_the_audit_log_names_the_client_only_when_there_is_one():
+    tools.run(NADIA_FOR_KARIM, "get_balance", "{}")
+    tools.run(YOUSSEF, "get_balance", "{}")
+
+    content = tools.run(YOUSSEF, "read_audit_log", "{}")[1]
+    assert "nadia (conseiller) pour Karim Bennani | get_balance {} | ok" in content
+    assert "youssef (conformite) | get_balance {} | refused" in content
 
 
 @pytest.mark.parametrize("user", [SALMA, NADIA_FOR_KARIM])

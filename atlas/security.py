@@ -42,9 +42,11 @@ def mask(text):
 
 def audit(user, tool, args, status):
     db.execute(
-        "INSERT INTO audit_log (username, role, tool, args, status) VALUES (?, ?, ?, ?, ?)",
+        "INSERT INTO audit_log (username, role, client_id, tool, args, status) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
         user.username,
         user.role,
+        user.client_id,
         tool,
         mask(args),
         status,

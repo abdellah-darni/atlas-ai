@@ -47,10 +47,11 @@ def test_mask_keeps_phone_numbers_dates_and_amounts(text):
 def test_audit_log_never_contains_a_full_number():
     security.audit(SALMA, "open_complaint", '{"description": "Carte 4000 1234 1234 4412"}', "ok")
 
-    [row] = db.execute("SELECT username, role, tool, args, status FROM audit_log")
+    [row] = db.execute("SELECT username, role, client_id, tool, args, status FROM audit_log")
     assert row == {
         "username": "salma",
         "role": "client",
+        "client_id": 1,
         "tool": "open_complaint",
         "args": '{"description": "Carte **** 4412"}',
         "status": "ok",

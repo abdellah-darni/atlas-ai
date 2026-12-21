@@ -87,17 +87,21 @@ class ReadAuditLog(BaseModel):
 
 def read_audit_log(user, args):
     # SQLite saves the time in UTC. The reader expects the time of their own clock.
+    # LEFT JOIN keeps the lines without a client, such as those of compliance.
     rows = db.execute(
-        "SELECT datetime(at, 'localtime') AS at, username, role, tool, args, status "
-        "FROM audit_log ORDER BY id DESC LIMIT ?",
+        "SELECT datetime(at, 'localtime') AS at, username, role, name, tool, args, status "
+        "FROM audit_log LEFT JOIN clients ON clients.id = audit_log.client_id "
+        "ORDER BY audit_log.id DESC LIMIT ?",
         args.limit,
     )
     if not rows:
         return "Le journal d'audit est vide."
-    return "\n".join(
-        f"{r['at']} | {r['username']} ({r['role']}) | {r['tool']} {r['args']} | {r['status']}"
-        for r in rows
-    )
+    lines = []
+    for r in rows:
+        client = f" pour {r['name']}" if r["name"] else ""
+        who = f"{r['username']} ({r['role']}){client}"
+        lines.append(f"{r['at']} | {who} | {r['tool']} {r['args']} | {r['status']}")
+    return "\n".join(lines)
 
 
 @dataclass(frozen=True)
