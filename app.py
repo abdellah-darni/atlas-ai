@@ -60,6 +60,15 @@ def choose_client(adviser):
     return replace(adviser, client_id=client["id"])
 
 
+def wait_for_answer(pieces):
+    """Yield the answer as it arrives, with a spinner until its first words."""
+    with st.spinner("Atlas AI réfléchit…"):
+        # Qwen sends blank lines before it calls a tool: they are not the answer yet.
+        first = next((piece for piece in pieces if piece.strip()), "")
+    yield first
+    yield from pieces
+
+
 def show_chat(conversation):
     for message in conversation.history:
         st.chat_message(message["role"]).write(message["content"])
@@ -70,7 +79,9 @@ def show_chat(conversation):
         st.chat_message("user").write(question)
         if question != typed:
             st.warning(CARD_WARNING)
-        st.chat_message("assistant").write_stream(conversation.ask(question))
+        # The spinner goes inside the message only if the message is opened with "with".
+        with st.chat_message("assistant"):
+            st.write_stream(wait_for_answer(conversation.ask(question)))
 
 
 def show_steps(steps):
