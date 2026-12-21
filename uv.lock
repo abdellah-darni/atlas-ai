@@ -63,6 +63,7 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "faiss-cpu" },
+    { name = "pydantic" },
     { name = "sentence-transformers" },
     { name = "streamlit" },
 ]
@@ -76,6 +77,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "faiss-cpu", specifier = ">=1.16.1" },
+    { name = "pydantic", specifier = ">=2.14.4" },
     { name = "sentence-transformers", specifier = ">=6.3.0" },
     { name = "streamlit", specifier = ">=1.68.0" },
 ]

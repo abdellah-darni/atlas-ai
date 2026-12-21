@@ -7,3 +7,5 @@ SEED_PATH = ROOT / "data" / "seed.sql"
 
 EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 TOP_K = 4
+# A passage with a lower score does not answer the question.
+MIN_SCORE = 0.80
