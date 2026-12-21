@@ -4,6 +4,8 @@ from atlas import config, db, rag, tools
 from atlas.security import User
 
 SALMA = User("salma", "client", 1)
+KARIM = User("karim", "client", 2)
+NADIA_FOR_KARIM = User("nadia", "conseiller", 2)
 YOUSSEF = User("youssef", "conformite", None)
 
 LOAN = '{"amount": 200000, "annual_rate": 4.5, "months": 240}'
@@ -75,3 +77,55 @@ def test_a_loan_is_fully_repaid_after_its_last_payment(annual_rate):
     for _ in range(240):
         balance += balance * annual_rate / 100 / 12 - payment
     assert balance == pytest.approx(0, abs=0.01)
+
+
+def test_balance_shows_every_account_with_a_masked_rib():
+    assert tools.run(SALMA, "get_balance", "{}") == (
+        "ok",
+        "Compte courant, RIB **** 2345 : 12450.75 DH\nCompte épargne, RIB **** 2346 : 38000.00 DH",
+    )
+
+
+def test_empty_arguments_count_as_no_arguments():
+    assert tools.run(SALMA, "get_balance", "") == tools.run(SALMA, "get_balance", "{}")
+
+
+def test_a_client_who_sends_another_id_still_gets_their_own_accounts():
+    status, content = tools.run(SALMA, "get_balance", '{"client_id": 2}')
+    assert status == "ok"
+    assert "12450.75" in content
+    assert "5320.40" not in content
+
+
+def test_an_adviser_gets_the_accounts_of_the_chosen_client():
+    content = "Compte courant, RIB **** 3456 : 5320.40 DH"
+    assert tools.run(NADIA_FOR_KARIM, "get_balance", "{}") == ("ok", content)
+
+
+@pytest.mark.parametrize("user", [KARIM, NADIA_FOR_KARIM])
+def test_a_complaint_is_saved_for_the_right_client_and_returns_its_number(user):
+    tools.run(SALMA, "open_complaint", '{"description": "Application en panne"}')
+    status, content = tools.run(user, "open_complaint", '{"description": "Frais en double"}')
+    assert status == "ok"
+    assert "Réclamation n° 2" in content
+
+    [row] = db.execute("SELECT client_id, description FROM complaints WHERE id = 2")
+    assert row == {"client_id": 2, "description": "Frais en double"}
+
+
+def test_compliance_reads_the_latest_lines_of_the_audit_log():
+    tools.run(SALMA, "get_balance", "{}")
+    tools.run(SALMA, "simulate_credit", LOAN)
+
+    status, content = tools.run(YOUSSEF, "read_audit_log", '{"limit": 1}')
+    assert status == "ok"
+    assert "salma (client) | simulate_credit" in content
+    assert "get_balance" not in content
+
+
+@pytest.mark.parametrize("user", [SALMA, NADIA_FOR_KARIM])
+def test_only_compliance_reads_the_audit_log(user):
+    tools.run(KARIM, "get_balance", "{}")
+    status, content = tools.run(user, "read_audit_log", "{}")
+    assert status == "refused"
+    assert "karim" not in content

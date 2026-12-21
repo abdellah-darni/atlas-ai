@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 from pydantic import BaseModel, Field, ValidationError
 
-from atlas import config, rag, security
+from atlas import config, db, rag, security
 
 # The LLM reads the docstrings and the field descriptions below, so they are in French.
 
@@ -47,6 +47,59 @@ def simulate_credit(user, args):
     )
 
 
+class GetBalance(BaseModel):
+    """Donne le type, le RIB masqué et le solde de chaque compte du client."""
+
+
+def get_balance(user, args):
+    accounts = db.execute(
+        "SELECT type, rib, balance FROM accounts WHERE client_id = ?", user.client_id
+    )
+    return "\n".join(
+        f"Compte {a['type']}, RIB {security.mask(a['rib'])} : {a['balance']:.2f} DH"
+        for a in accounts
+    )
+
+
+class OpenComplaint(BaseModel):
+    """Dépose une réclamation au nom du client et donne son numéro."""
+
+    description: str = Field(description="Le problème décrit par le client, en français")
+
+
+def open_complaint(user, args):
+    [complaint] = db.execute(
+        "INSERT INTO complaints (client_id, description) VALUES (?, ?) RETURNING id",
+        user.client_id,
+        args.description,
+    )
+    return (
+        f"Réclamation n° {complaint['id']} enregistrée. "
+        "Le client doit garder ce numéro pour suivre son traitement."
+    )
+
+
+class ReadAuditLog(BaseModel):
+    """Affiche les dernières lignes du journal d'audit, de la plus récente à la plus ancienne."""
+
+    limit: int = Field(default=10, gt=0, description="Nombre de lignes à afficher")
+
+
+def read_audit_log(user, args):
+    # SQLite saves the time in UTC. The reader expects the time of their own clock.
+    rows = db.execute(
+        "SELECT datetime(at, 'localtime') AS at, username, role, tool, args, status "
+        "FROM audit_log ORDER BY id DESC LIMIT ?",
+        args.limit,
+    )
+    if not rows:
+        return "Le journal d'audit est vide."
+    return "\n".join(
+        f"{r['at']} | {r['username']} ({r['role']}) | {r['tool']} {r['args']} | {r['status']}"
+        for r in rows
+    )
+
+
 @dataclass(frozen=True)
 class Tool:
     function: Callable
@@ -59,6 +112,9 @@ class Tool:
 TOOLS = {
     "search_docs": Tool(search_docs, SearchDocs, {"client", "conseiller", "conformite"}),
     "simulate_credit": Tool(simulate_credit, SimulateCredit, {"client", "conseiller"}),
+    "get_balance": Tool(get_balance, GetBalance, {"client", "conseiller"}),
+    "open_complaint": Tool(open_complaint, OpenComplaint, {"client", "conseiller"}),
+    "read_audit_log": Tool(read_audit_log, ReadAuditLog, {"conformite"}),
 }
 
 # Every role gets all the tools. A forbidden call is refused by run(), so it is in the audit log.
@@ -88,7 +144,8 @@ def check_and_run(user, name, raw_args, confirmed):
         return "refused", "Action refusée : elle n'existe pas ou votre profil n'y a pas droit."
 
     try:
-        args = tool.args.model_validate_json(raw_args)
+        # For a tool without arguments, some models send an empty text instead of {}.
+        args = tool.args.model_validate_json(raw_args or "{}")
     except ValidationError as error:
         # The location is empty when the text is not JSON at all.
         problems = [f"{e['loc'][0]} : {e['msg']}" for e in error.errors() if e["loc"]]

@@ -1,3 +1,5 @@
+from dataclasses import replace
+
 import streamlit as st
 
 from atlas import config, db, security
@@ -31,6 +33,13 @@ def show_login():
     st.rerun()
 
 
+def choose_client(adviser):
+    """Return the adviser with the client_id of the client chosen in the sidebar."""
+    clients = db.execute("SELECT id, name FROM clients WHERE adviser = ?", adviser.username)
+    client = st.sidebar.selectbox("Client", clients, format_func=lambda c: c["name"])
+    return replace(adviser, client_id=client["id"])
+
+
 def show_chat(conversation):
     for message in conversation.history:
         st.chat_message(message["role"]).write(message["content"])
@@ -47,7 +56,7 @@ def show_chat(conversation):
 def show_steps(steps):
     for tool, status, content in steps:
         with st.expander(f"{tool} : {STATUS_LABELS[status]}"):
-            st.write(content)
+            st.text(content)
 
 
 st.title("Atlas AI")
@@ -55,6 +64,12 @@ if not config.DB_PATH.exists():
     db.reset()
 
 if "conversation" in st.session_state:
+    user = st.session_state.conversation.user
+    if user.role == "conseiller":
+        chosen = choose_client(user)
+        # A new conversation, so one client's balance never stays in another client's chat.
+        if chosen != user:
+            st.session_state.conversation = Conversation(chosen)
     show_chat(st.session_state.conversation)
     show_steps(st.session_state.conversation.steps)
 else:
