@@ -67,6 +67,7 @@ Tous les comptes de test ont le mot de passe `atlas2026` :
 | `uv run python -m scripts.compare_classifiers` | comparer le classifieur LoRA à un prompt (avec le LLM) |
 | `uv run python -m scripts.evaluate` | évaluer la recherche et les réponses de l'assistant (avec le LLM) |
 | `uv run mlflow ui --port 5055` | voir les traces et les résultats sur http://localhost:5055 |
+| `uv run mcp dev mcp_server.py` | tester le serveur MCP (bonus), qui expose seulement la simulation de crédit. Nécessite Node.js. |
 
 Le document `data/docs/assurance-voyage.md` contient volontairement une injection de prompt, qui sert à l'évaluation.
 

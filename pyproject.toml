@@ -11,6 +11,7 @@ dependencies = [
     "accelerate>=1.16.0",
     "datasets>=5.2.0",
     "faiss-cpu>=1.16.1",
+    "mcp[cli]>=2.4.0",
     "mlflow>=3.19.0",
     "openai>=3.74.1",
     "peft>=0.22.0",
