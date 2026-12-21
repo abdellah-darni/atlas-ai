@@ -20,3 +20,8 @@ LLM_API_KEY = os.getenv("LLM_API_KEY", "lm-studio")
 LLM_MODEL = os.getenv("LLM_MODEL", "ministral-3-3b-instruct-2512")
 TEMPERATURE = 0.1
 PROMPT_PATH = ROOT / "prompts" / "system_v1.md"
+
+# LLM calls for one question, so that a confused model cannot loop forever.
+MAX_STEPS = 5
+# Past messages sent to the LLM. An even number, so that they start with a question.
+HISTORY_SIZE = 8
