@@ -2,6 +2,12 @@
 
 Atlas AI est l'assistant de la Banque Atlas Finance, une banque fictive. Il répond aux questions des clients à partir des documents de la banque, en citant ses sources. Il peut aussi consulter un solde, simuler un crédit, ouvrir une réclamation et bloquer une carte après confirmation. Chaque action passe par un contrôle des droits et laisse une trace dans un journal d'audit.
 
+## Architecture
+
+![Architecture d'Atlas AI : l'agent n'atteint les outils qu'en passant par tools.run()](docs/images/architecture.svg)
+
+Chaque action de l'agent passe par `tools.run()`, qui vérifie le rôle de l'utilisateur, valide les arguments, demande une confirmation avant une action irréversible et écrit dans le journal d'audit. L'identité de l'utilisateur vient de la session ouverte à la connexion, jamais du LLM : même trompé, il ne peut pas agir au nom d'un autre client.
+
 ## Installation
 
 Il faut une connexion internet et [uv](https://docs.astral.sh/uv/getting-started/installation/), qui installe lui-même Python 3.12.
