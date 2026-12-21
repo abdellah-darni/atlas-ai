@@ -15,6 +15,9 @@ TOP_K = 4
 # A passage with a lower score does not answer the question.
 MIN_SCORE = 0.80
 
+CLASSIFIER_BASE = "cmarkea/distilcamembert-base"
+CLASSIFIER_DIR = ROOT / "models" / "request_classifier"
+
 # Without a .env file, the LLM is the one served by LM Studio on this computer.
 load_dotenv(ROOT / ".env")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:1234/v1")

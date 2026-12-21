@@ -8,13 +8,18 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "accelerate>=1.16.0",
+    "datasets>=5.2.0",
     "faiss-cpu>=1.16.1",
     "mlflow>=3.19.0",
     "openai>=3.74.1",
+    "peft>=0.22.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
     "sentence-transformers>=6.3.0",
+    "sentencepiece>=0.2.3",
     "streamlit>=1.68.0",
+    "transformers>=5.27.1",
 ]
 
 
