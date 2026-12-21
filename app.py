@@ -10,6 +10,12 @@ CARD_WARNING = (
     "Pour votre sécurité, ne saisissez jamais votre numéro de carte complet. "
     "Les 4 derniers chiffres suffisent."
 )
+WELCOME = """Bonjour, je suis Atlas AI. Vous pouvez me demander par exemple :
+- « Combien coûte la carte Gold ? »
+- « Quel est le solde de mes comptes ? »
+- « J'ai perdu ma carte, aidez-moi à la bloquer. »
+"""
+AVATARS = {"assistant": "🏦", "user": "👤"}
 STATUS_LABELS = {
     "ok": "effectué",
     "refused": "refusé",
@@ -30,7 +36,7 @@ def show_login():
     with st.form("login"):
         username = st.text_input("Identifiant")
         password = st.text_input("Mot de passe", type="password")
-        submitted = st.form_submit_button("Se connecter")
+        submitted = st.form_submit_button("Se connecter", type="primary")
     if not submitted:
         return
     user = security.login(username, password)
@@ -71,17 +77,20 @@ def wait_for_answer(pieces):
 
 def show_chat(conversation):
     for message in conversation.history:
-        st.chat_message(message["role"]).write(message["content"])
+        st.chat_message(message["role"], avatar=AVATARS[message["role"]]).write(message["content"])
 
     typed = st.chat_input("Posez votre question")
     if typed:
         question = security.mask(typed)
-        st.chat_message("user").write(question)
+        st.chat_message("user", avatar=AVATARS["user"]).write(question)
         if question != typed:
             st.warning(CARD_WARNING)
         # The spinner goes inside the message only if the message is opened with "with".
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar=AVATARS["assistant"]):
             st.write_stream(wait_for_answer(conversation.ask(question)))
+    elif conversation.user.role == "client" and not conversation.history:
+        # Only displayed: the LLM does not need it in the history.
+        st.chat_message("assistant", avatar=AVATARS["assistant"]).write(WELCOME)
 
 
 def show_steps(steps):
@@ -99,7 +108,7 @@ def show_confirmation(conversation):
         with st.form("confirmation", clear_on_submit=True, border=False):
             last4 = st.text_input("4 derniers chiffres de la carte", max_chars=4)
             with st.container(horizontal=True):
-                submitted = st.form_submit_button("Bloquer la carte")
+                submitted = st.form_submit_button("Bloquer la carte", type="primary")
                 cancelled = st.form_submit_button("Annuler")
         if cancelled:
             conversation.cancel()
@@ -115,7 +124,9 @@ def show_confirmation(conversation):
         st.error("Ces chiffres ne sont pas ceux de la carte à bloquer. Rien n'a été bloqué.")
 
 
+st.set_page_config(page_title="Atlas AI · Banque Atlas Finance", page_icon="🏦")
 st.title("Atlas AI")
+st.caption("L'assistant de la Banque Atlas Finance")
 start_tracing()
 if not config.DB_PATH.exists():
     db.reset()
