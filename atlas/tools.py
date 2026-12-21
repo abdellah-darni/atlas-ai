@@ -5,7 +5,7 @@ import mlflow
 from mlflow.entities import SpanType
 from pydantic import BaseModel, Field, ValidationError
 
-from atlas import config, db, rag, security
+from atlas import classifier, config, db, rag, security
 
 # The LLM reads the docstrings and the field descriptions below, so they are in French.
 
@@ -72,13 +72,15 @@ class OpenComplaint(BaseModel):
 
 
 def open_complaint(user, args):
+    category = classifier.classify(args.description)
     [complaint] = db.execute(
-        "INSERT INTO complaints (client_id, description) VALUES (?, ?) RETURNING id",
+        "INSERT INTO complaints (client_id, description, category) VALUES (?, ?, ?) RETURNING id",
         user.client_id,
         args.description,
+        category,
     )
     return (
-        f"Réclamation n° {complaint['id']} enregistrée. "
+        f"Réclamation n° {complaint['id']} enregistrée dans la catégorie « {category} ». "
         "Le client doit garder ce numéro pour suivre son traitement."
     )
 

@@ -1,6 +1,6 @@
 import pytest
 
-from atlas import config, db, rag, tools
+from atlas import classifier, config, db, rag, tools
 from atlas.security import User
 
 SALMA = User("salma", "client", 1)
@@ -106,14 +106,19 @@ def test_an_adviser_gets_the_accounts_of_the_chosen_client():
 
 
 @pytest.mark.parametrize("user", [KARIM, NADIA_FOR_KARIM])
-def test_a_complaint_is_saved_for_the_right_client_and_returns_its_number(user):
+def test_a_complaint_is_saved_for_the_right_client_with_its_category(user, monkeypatch):
+    # A fake, so that the tests do not load the model.
+    labels = {"Application en panne": "compte", "Frais en double": "frais"}
+    monkeypatch.setattr(classifier, "classify", lambda text: labels[text])
+
     tools.run(SALMA, "open_complaint", '{"description": "Application en panne"}')
     status, content = tools.run(user, "open_complaint", '{"description": "Frais en double"}')
     assert status == "ok"
     assert "Réclamation n° 2" in content
+    assert "« frais »" in content
 
-    [row] = db.execute("SELECT client_id, description FROM complaints WHERE id = 2")
-    assert row == {"client_id": 2, "description": "Frais en double"}
+    [row] = db.execute("SELECT client_id, description, category FROM complaints WHERE id = 2")
+    assert row == {"client_id": 2, "description": "Frais en double", "category": "frais"}
 
 
 def test_compliance_reads_the_latest_lines_of_the_audit_log():
