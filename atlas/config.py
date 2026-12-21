@@ -1,4 +1,7 @@
+import os
 from pathlib import Path
+
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = ROOT / "data" / "docs"
@@ -9,3 +12,11 @@ EMBEDDING_MODEL = "intfloat/multilingual-e5-small"
 TOP_K = 4
 # A passage with a lower score does not answer the question.
 MIN_SCORE = 0.80
+
+# Without a .env file, the LLM is the one served by LM Studio on this computer.
+load_dotenv(ROOT / ".env")
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:1234/v1")
+LLM_API_KEY = os.getenv("LLM_API_KEY", "lm-studio")
+LLM_MODEL = os.getenv("LLM_MODEL", "ministral-3-3b-instruct-2512")
+TEMPERATURE = 0.1
+PROMPT_PATH = ROOT / "prompts" / "system_v1.md"
