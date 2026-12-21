@@ -6,8 +6,9 @@ from dataclasses import dataclass
 
 from atlas import db
 
-# 16 to 26 digits, each one possibly preceded by a space or a dash, and not part of a longer number.
-LONG_NUMBER = re.compile(r"(?<!\d)\d(?:[ -]?\d){15,25}(?!\d)")
+# 16 digits or more, each one possibly preceded by a space or a dash: a card, a RIB or an IBAN.
+# There is no upper limit, so that two numbers in a row are hidden together.
+LONG_NUMBER = re.compile(r"(?<!\d)\d(?:[ -]?\d){15,}")
 
 
 @dataclass(frozen=True)

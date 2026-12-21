@@ -32,6 +32,10 @@ def test_mask_hides_cards_and_ribs(number, masked):
     assert security.mask(f"Bloque {number}, merci.") == f"Bloque {masked}, merci."
 
 
+def test_mask_hides_two_cards_in_a_row():
+    assert security.mask("4000 1234 1234 4412 4000 5678 5678 1187") == "**** 1187"
+
+
 @pytest.mark.parametrize(
     "text",
     ["06 12 34 56 78", "+212 6 12 34 56 78", "21/12/2026", "2026-12-21", "200 000 DH", "1265.30"],
