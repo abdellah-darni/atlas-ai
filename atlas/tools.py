@@ -64,7 +64,7 @@ def get_balance(user, args):
 
 
 class OpenComplaint(BaseModel):
-    """Dépose une réclamation au nom du client et donne son numéro."""
+    """Dépose une réclamation, seulement si le client le demande explicitement."""
 
     description: str = Field(description="Le problème décrit par le client, en français")
 
