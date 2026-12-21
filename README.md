@@ -8,6 +8,32 @@ Atlas AI est l'assistant de la Banque Atlas Finance, une banque fictive. Il rép
 
 Chaque action de l'agent passe par `tools.run()`, qui vérifie le rôle de l'utilisateur, valide les arguments, demande une confirmation avant une action irréversible et écrit dans le journal d'audit. L'identité de l'utilisateur vient de la session ouverte à la connexion, jamais du LLM : même trompé, il ne peut pas agir au nom d'un autre client.
 
+## Aperçu
+
+La page de connexion.
+
+![Page de connexion avec un formulaire vide](docs/images/connexion.png)
+
+Un client demande un tarif : la réponse cite sa source, et l'étape `search_docs` montre les passages trouvés.
+
+![Réponse sur le prix de la carte Gold, avec les passages des documents](docs/images/question.png)
+
+Avant de bloquer une carte, l'application demande une confirmation.
+
+![Formulaire de confirmation du blocage de la carte](docs/images/confirmation.png)
+
+La carte n'est bloquée qu'après cette confirmation.
+
+![Message « Carte bloquée. » après la confirmation](docs/images/carte-bloquee.png)
+
+Un conseiller choisit un de ses clients dans la barre latérale, puis demande son solde.
+
+![Solde de Karim Bennani demandé par nadia, avec le rôle conseiller](docs/images/conseiller.png)
+
+La conformité lit le journal d'audit, où chaque action a laissé une trace.
+
+![Journal d'audit affiché pour youssef](docs/images/audit.png)
+
 ## Installation
 
 Il faut une connexion internet et [uv](https://docs.astral.sh/uv/getting-started/installation/), qui installe lui-même Python 3.12.
