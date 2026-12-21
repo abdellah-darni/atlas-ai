@@ -52,13 +52,15 @@ class GetBalance(BaseModel):
 
 
 def get_balance(user, args):
+    [client] = db.execute("SELECT name FROM clients WHERE id = ?", user.client_id)
     accounts = db.execute(
         "SELECT type, rib, balance FROM accounts WHERE client_id = ?", user.client_id
     )
-    return "\n".join(
+    lines = [
         f"Compte {a['type']}, RIB {security.mask(a['rib'])} : {a['balance']:.2f} DH"
         for a in accounts
-    )
+    ]
+    return "\n".join([f"Comptes de {client['name']} :", *lines])
 
 
 class OpenComplaint(BaseModel):

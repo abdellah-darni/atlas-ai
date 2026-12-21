@@ -81,10 +81,12 @@ def test_a_loan_is_fully_repaid_after_its_last_payment(annual_rate):
 
 
 def test_balance_shows_every_account_with_a_masked_rib():
-    assert tools.run(SALMA, "get_balance", "{}") == (
-        "ok",
-        "Compte courant, RIB **** 2345 : 12450.75 DH\nCompte épargne, RIB **** 2346 : 38000.00 DH",
+    content = (
+        "Comptes de Salma Idrissi :\n"
+        "Compte courant, RIB **** 2345 : 12450.75 DH\n"
+        "Compte épargne, RIB **** 2346 : 38000.00 DH"
     )
+    assert tools.run(SALMA, "get_balance", "{}") == ("ok", content)
 
 
 def test_empty_arguments_count_as_no_arguments():
@@ -99,7 +101,7 @@ def test_a_client_who_sends_another_id_still_gets_their_own_accounts():
 
 
 def test_an_adviser_gets_the_accounts_of_the_chosen_client():
-    content = "Compte courant, RIB **** 3456 : 5320.40 DH"
+    content = "Comptes de Karim Bennani :\nCompte courant, RIB **** 3456 : 5320.40 DH"
     assert tools.run(NADIA_FOR_KARIM, "get_balance", "{}") == ("ok", content)
 
 
