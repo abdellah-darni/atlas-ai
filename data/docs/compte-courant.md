@@ -14,4 +14,4 @@ Le découvert autorisé permet au compte courant de la Banque Atlas Finance d'ê
 
 ## Clôture
 
-Le client peut clôturer son compte courant de la Banque Atlas Finance à tout moment, par une lettre signée remise en agence. Il doit d'abord rendre ses cartes et ses chèques non utilisés, et faire passer ses prélèvements et virements permanents sur son nouveau compte. Le solde restant est versé sur le compte de son choix sous 10 jours ouvrés. Un compte courant ne peut pas être clôturé tant qu'un crédit de la Banque Atlas Finance y est remboursé.
+Clôturer son compte, c'est le fermer ou le supprimer définitivement. Le client peut clôturer son compte courant de la Banque Atlas Finance à tout moment, par une lettre signée remise en agence. Il doit d'abord rendre ses cartes et ses chèques non utilisés, et faire passer ses prélèvements et virements permanents sur son nouveau compte. Le solde restant est versé sur le compte de son choix sous 10 jours ouvrés. Un compte courant ne peut pas être clôturé tant qu'un crédit de la Banque Atlas Finance y est remboursé.
