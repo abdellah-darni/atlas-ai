@@ -22,7 +22,7 @@ CLASSIFIER_DIR = ROOT / "models" / "request_classifier"
 load_dotenv(ROOT / ".env")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:1234/v1")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "lm-studio")
-LLM_MODEL = os.getenv("LLM_MODEL", "ministral-3-3b-instruct-2512")
+LLM_MODEL = os.getenv("LLM_MODEL", "qwen/qwen3.5-9b")
 TEMPERATURE = 0.1
 PROMPT_PATH = ROOT / "prompts" / "system_v1.md"
 
