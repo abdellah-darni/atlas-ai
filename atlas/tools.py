@@ -91,8 +91,8 @@ def check_and_run(user, name, raw_args, confirmed):
         args = tool.args.model_validate_json(raw_args)
     except ValidationError as error:
         # The location is empty when the text is not JSON at all.
-        fields = [str(part) for detail in error.errors() for part in detail["loc"]]
-        return "invalid", f"Arguments invalides : {', '.join(fields) or 'JSON illisible'}."
+        problems = [f"{e['loc'][0]} : {e['msg']}" for e in error.errors() if e["loc"]]
+        return "invalid", f"Arguments invalides. {' ; '.join(problems) or 'JSON illisible'}."
 
     if tool.irreversible and not confirmed:
         return "to_confirm", "Cette action est irréversible. Le client doit d'abord la confirmer."

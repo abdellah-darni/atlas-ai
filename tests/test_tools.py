@@ -31,9 +31,12 @@ def test_an_unknown_tool_is_refused():
 @pytest.mark.parametrize(
     ("raw_args", "problem"),
     [
-        ('{"amount": 200000, "annual_rate": 4.5}', "months"),
-        ('{"amount": -5, "annual_rate": 4.5, "months": 240}', "amount"),
-        ("200000 DH", "JSON"),
+        ('{"amount": 200000, "annual_rate": 4.5}', "months : Field required"),
+        (
+            '{"amount": -5, "annual_rate": 4.5, "months": 240}',
+            "amount : Input should be greater than 0",
+        ),
+        ("200000 DH", "JSON illisible"),
     ],
 )
 def test_bad_arguments_are_rejected(raw_args, problem):
