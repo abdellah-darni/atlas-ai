@@ -106,6 +106,7 @@ def evaluate_answers(questions):
 
 def main():
     mlflow.set_experiment("atlas-evaluation")
+    mlflow.openai.autolog()
     questions = [json.loads(line) for line in QUESTIONS_PATH.read_text("utf-8").splitlines()]
     params = {
         "model": config.LLM_MODEL,
