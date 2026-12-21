@@ -13,7 +13,7 @@ from atlas import classifier, config, db, rag, security
 class SearchDocs(BaseModel):
     """Cherche dans les documents de la banque : produits, tarifs, services et procédures."""
 
-    query: str = Field(description="La question du client, en français")
+    query: str = Field(description="La question du client, avec ses propres mots")
 
 
 def search_docs(user, args):
