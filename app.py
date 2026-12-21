@@ -16,6 +16,7 @@ STATUS_LABELS = {
     "invalid": "arguments invalides",
     "to_confirm": "à confirmer",
 }
+ROLE_LABELS = {"client": "client", "conseiller": "conseiller", "conformite": "conformité"}
 
 
 # Streamlit runs the page again at each click. The cache makes this run only once.
@@ -39,6 +40,17 @@ def show_login():
     st.session_state.conversation = Conversation(user)
     # Run the page again from the top, this time with the chat instead of the form.
     st.rerun()
+
+
+def show_user(user):
+    name = user.username
+    if user.role == "client":
+        name = db.execute("SELECT name FROM clients WHERE id = ?", user.client_id)[0]["name"]
+    st.sidebar.write(name)
+    st.sidebar.caption(ROLE_LABELS[user.role])
+    if st.sidebar.button("Se déconnecter"):
+        st.session_state.clear()
+        st.rerun()
 
 
 def choose_client(adviser):
@@ -90,6 +102,7 @@ if not config.DB_PATH.exists():
 
 if "conversation" in st.session_state:
     user = st.session_state.conversation.user
+    show_user(user)
     if user.role == "conseiller":
         chosen = choose_client(user)
         # A new conversation, so one client's balance never stays in another client's chat.
