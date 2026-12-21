@@ -16,6 +16,7 @@ dependencies = [
     "peft>=0.22.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "scikit-learn>=1.10.0",
     "sentence-transformers>=6.3.0",
     "sentencepiece>=0.2.3",
     "streamlit>=1.68.0",
