@@ -81,6 +81,26 @@ def open_complaint(user, args):
     )
 
 
+class BlockCard(BaseModel):
+    """Bloque définitivement (opposition) une carte du client, à sa demande."""
+
+    last4: str = Field(
+        pattern=r"^\d{4}$",
+        description="Les 4 derniers chiffres de la carte, donnés par le client. Ne les invente pas.",
+    )
+
+
+def block_card(user, args):
+    blocked = db.execute(
+        "UPDATE cards SET status = 'blocked' WHERE client_id = ? AND substr(number, -4) = ?",
+        user.client_id,
+        args.last4,
+    )
+    if not blocked:
+        return f"Aucune carte du client ne se termine par {args.last4}. Rien n'a été bloqué."
+    return f"La carte **** {args.last4} est bloquée définitivement."
+
+
 class ReadAuditLog(BaseModel):
     """Affiche les dernières lignes du journal d'audit, de la plus récente à la plus ancienne."""
 
@@ -120,6 +140,7 @@ TOOLS = {
     "simulate_credit": Tool(simulate_credit, SimulateCredit, {"client", "conseiller"}),
     "get_balance": Tool(get_balance, GetBalance, {"client", "conseiller"}),
     "open_complaint": Tool(open_complaint, OpenComplaint, {"client", "conseiller"}),
+    "block_card": Tool(block_card, BlockCard, {"client", "conseiller"}, irreversible=True),
     "read_audit_log": Tool(read_audit_log, ReadAuditLog, {"conformite"}),
 }
 
@@ -158,6 +179,9 @@ def check_and_run(user, name, raw_args, confirmed):
         return "invalid", f"Arguments invalides. {' ; '.join(problems) or 'JSON illisible'}."
 
     if tool.irreversible and not confirmed:
-        return "to_confirm", "Cette action est irréversible. Le client doit d'abord la confirmer."
+        return "to_confirm", (
+            "Rien n'est encore fait. Cette action est irréversible : l'utilisateur doit la "
+            "confirmer dans le formulaire affiché sous la réponse."
+        )
 
     return "ok", tool.function(user, args)

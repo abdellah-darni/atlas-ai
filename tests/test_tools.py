@@ -141,3 +141,28 @@ def test_only_compliance_reads_the_audit_log(user):
     status, content = tools.run(user, "read_audit_log", "{}")
     assert status == "refused"
     assert "karim" not in content
+
+
+def blocked_cards():
+    return db.execute("SELECT client_id FROM cards WHERE status = 'blocked'")
+
+
+@pytest.mark.parametrize("user", [KARIM, NADIA_FOR_KARIM])
+def test_a_confirmed_block_only_touches_the_card_of_the_client(user):
+    assert tools.run(user, "block_card", '{"last4": "1187"}')[0] == "to_confirm"
+    assert blocked_cards() == []
+
+    assert tools.run(user, "block_card", '{"last4": "1187"}', confirmed=True)[0] == "ok"
+    assert blocked_cards() == [{"client_id": 2}]
+
+
+def test_a_client_cannot_block_the_card_of_someone_else():
+    content = tools.run(SALMA, "block_card", '{"last4": "1187"}', confirmed=True)[1]
+    assert "Rien n'a été bloqué" in content
+    assert blocked_cards() == []
+
+
+def test_compliance_cannot_block_a_card():
+    status = tools.run(YOUSSEF, "block_card", '{"last4": "4412"}', confirmed=True)[0]
+    assert status == "refused"
+    assert blocked_cards() == []

@@ -1,3 +1,5 @@
+import json
+
 from atlas import config, llm, tools
 
 APOLOGY = "Désolé, je n'ai pas réussi à répondre. Pouvez-vous reformuler votre question ?"
@@ -10,10 +12,13 @@ class Conversation:
         self.history = []
         # The (tool, status, content) of each tool call for the last question.
         self.steps = []
+        # The (tool, arguments) of an irreversible action that waits for the user, or None.
+        self.pending = None
 
     def ask(self, question):
         """Yield the answer as it arrives. The LLM chooses the tools, tools.run() runs them."""
         self.steps = []
+        self.pending = None
         prompt = config.PROMPT_PATH.read_text(encoding="utf-8").format(role=self.user.role)
         messages = [
             {"role": "system", "content": prompt},
@@ -35,9 +40,24 @@ class Conversation:
 
     def run_tool(self, call):
         name = call["function"]["name"]
-        status, content = tools.run(self.user, name, call["function"]["arguments"])
+        arguments = call["function"]["arguments"]
+        status, content = tools.run(self.user, name, arguments)
         self.steps.append((name, status, content))
+        if status == "to_confirm":
+            self.pending = (name, arguments)
         return {"role": "tool", "tool_call_id": call["id"], "content": content}
+
+    def confirm(self, last4):
+        """Run the pending action if the digits are right. Only the page calls this."""
+        name, arguments = self.pending
+        if last4 != json.loads(arguments)["last4"]:
+            return False
+        self.pending = None
+        status, content = tools.run(self.user, name, arguments, confirmed=True)
+        self.steps.append((name, status, content))
+        # Saved as a question and its answer, because some models refuse two answers in a row.
+        self.save(f"Je confirme avec les 4 derniers chiffres : {last4}.", content)
+        return True
 
     def save(self, question, answer):
         # Saved together: if the LLM fails, no question stays in the history without its answer.

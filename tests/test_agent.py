@@ -1,6 +1,6 @@
 import pytest
 
-from atlas import agent, config, llm
+from atlas import agent, config, db, llm
 from atlas.security import User
 
 SALMA = User("salma", "client", 1)
@@ -16,6 +16,18 @@ LOAN_CALL = {
                 "name": "simulate_credit",
                 "arguments": '{"amount": 200000, "annual_rate": 4.5, "months": 240}',
             },
+        }
+    ],
+}
+
+BLOCK_CALL = {
+    "role": "assistant",
+    "content": "",
+    "tool_calls": [
+        {
+            "id": "call_1",
+            "type": "function",
+            "function": {"name": "block_card", "arguments": '{"last4": "4412"}'},
         }
     ],
 }
@@ -91,3 +103,40 @@ def test_only_the_recent_history_is_sent(play, monkeypatch):
         list(conversation.ask(question))
 
     assert [m["content"] for m in received[-1][1:]] == ["2 ?", "Deux.", "3 ?"]
+
+
+def salma_card_status():
+    [card] = db.execute("SELECT status FROM cards WHERE client_id = 1")
+    return card["status"]
+
+
+def test_the_card_stays_active_until_the_digits_are_right(play):
+    play([BLOCK_CALL, text_reply("Confirmez avec les 4 derniers chiffres.")])
+    conversation = agent.Conversation(SALMA)
+    list(conversation.ask("Bloque ma carte 4412"))
+    assert salma_card_status() == "active"
+
+    assert conversation.confirm("1187") is False
+    assert salma_card_status() == "active"
+
+    assert conversation.confirm("4412") is True
+    assert salma_card_status() == "blocked"
+    assert "4412 est bloquée" in conversation.history[-1]["content"]
+    assert conversation.pending is None
+
+    log = db.execute("SELECT tool, status FROM audit_log ORDER BY id")
+    assert log == [
+        {"tool": "block_card", "status": "to_confirm"},
+        {"tool": "block_card", "status": "ok"},
+    ]
+
+
+def test_a_new_question_clears_the_pending_action(play):
+    play([BLOCK_CALL, text_reply("Confirmez."), text_reply("D'accord.")])
+    conversation = agent.Conversation(SALMA)
+    list(conversation.ask("Bloque ma carte 4412"))
+    assert conversation.pending == ("block_card", '{"last4": "4412"}')
+
+    list(conversation.ask("Finalement, non"))
+    assert conversation.pending is None
+    assert salma_card_status() == "active"
