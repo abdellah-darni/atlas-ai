@@ -19,7 +19,7 @@ class Conversation:
         self.pending = None
 
     # The trace records the question as it is received, so the page must mask it first.
-    @mlflow.trace(span_type=SpanType.AGENT)
+    @mlflow.trace(span_type=SpanType.AGENT, output_reducer="".join)
     def ask(self, question):
         """Yield the answer as it arrives. The LLM chooses the tools, tools.run() runs them."""
         self.steps = []
