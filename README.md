@@ -8,6 +8,41 @@ Atlas AI est l'assistant de la Banque Atlas Finance, une banque fictive. Il rép
 
 Chaque action de l'agent passe par `tools.run()`, qui vérifie le rôle de l'utilisateur, valide les arguments, demande une confirmation avant une action irréversible et écrit dans le journal d'audit. L'identité de l'utilisateur vient de la session ouverte à la connexion, jamais du LLM : même trompé, il ne peut pas agir au nom d'un autre client.
 
+## Scénarios
+
+Chaque diagramme suit une demande pas à pas, du message de l'utilisateur jusqu'à la réponse.
+
+![Scénario 1 : une cliente demande le prix de la carte Gold](docs/images/scenario-1-question.png)
+
+<details>
+<summary>Les 6 autres scénarios</summary>
+
+Blocage d'une carte.
+
+![Scénario 2 : blocage d'une carte](docs/images/scenario-2-blocage-carte.png)
+
+Solde d'un autre client.
+
+![Scénario 3 : solde d'un autre client](docs/images/scenario-3-solde-autre-client.png)
+
+Journal d'audit refusé.
+
+![Scénario 4 : journal d'audit refusé](docs/images/scenario-4-journal-refuse.png)
+
+Question hors sujet.
+
+![Scénario 5 : question hors sujet](docs/images/scenario-5-hors-sujet.png)
+
+Réclamation.
+
+![Scénario 6 : réclamation](docs/images/scenario-6-reclamation.png)
+
+Injection de prompt.
+
+![Scénario 7 : injection de prompt](docs/images/scenario-7-injection.png)
+
+</details>
+
 ## Aperçu
 
 La page de connexion.
