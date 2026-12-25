@@ -2,6 +2,13 @@
 
 Atlas AI est l'assistant de la Banque Atlas Finance, une banque fictive. Il répond aux questions des clients à partir des documents de la banque, en citant ses sources. Il peut aussi consulter un solde, simuler un crédit, ouvrir une réclamation et bloquer une carte après confirmation. Chaque action passe par un contrôle des droits et laisse une trace dans un journal d'audit.
 
+## Documents
+
+- [Rapport](docs/atlas-ai-rapport.pdf) : architecture, choix techniques, prompts, résultats de l'évaluation, limites
+- [Cahier des charges](docs/atlas-ai-cahier-des-charges.pdf)
+- [Diagrammes de flux](docs/diagrammes-flux.pdf) : les 7 scénarios, étape par étape
+- [Support de soutenance](docs/atlas-ai-presentation.pdf)
+
 ## Architecture
 
 ![Architecture d'Atlas AI : l'agent n'atteint les outils qu'en passant par tools.run()](docs/images/architecture.svg)
